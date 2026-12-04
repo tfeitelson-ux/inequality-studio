@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3D Inequality Modeling Studio — Version 5.4.1</title>
+<title>3D Inequality Modeling Studio — Version 5.5.1</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8edf5;background:#0b1220}*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #26364d;background:#111c2d;gap:12px;flex-wrap:wrap}h1{font-size:19px;margin:0}header small{color:#9eb3d0}.app{display:grid;grid-template-columns:minmax(300px,370px) 1fr;height:calc(100vh - 72px);min-height:570px}.panel{padding:22px;overflow:auto;border-right:1px solid #26364d;background:#111b2b}h2{font-size:13px;color:#a9bfdc;text-transform:uppercase;letter-spacing:.11em;margin:22px 0 10px}h2:first-child{margin-top:0}p{color:#a9bdd7;line-height:1.5;font-size:13px}label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}textarea,select,input[type=text]{background:#0a1424;color:#f4f8ff;border:1px solid #3d5675;border-radius:9px;width:100%;padding:12px;font:15px ui-monospace,SFMono-Regular,Consolas,monospace}textarea{min-height:178px;resize:vertical;line-height:1.8}select{font:14px system-ui}.hint{font-size:12px;color:#8fa6c2;margin-top:9px}button{border:1px solid #446080;background:#243b58;color:#fff;padding:9px 12px;border-radius:8px;cursor:pointer;font-weight:600}button:hover{background:#345374}.primary{background:#3275bd;border-color:#4f9cfa}.primary:hover{background:#4085d4}.buttonrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.sliderrow{display:flex;justify-content:space-between;align-items:center}input[type=range]{width:100%;accent-color:#6aabfd}.status{padding:12px;margin-top:18px;border-radius:8px;background:#1d3049;color:#c4e0ff;font-size:13px;min-height:42px}.status.error{background:#442636;color:#ffbdc4}.viewer{position:relative;min-height:440px;background:radial-gradient(ellipse at 45% 35%,#1c3048,#0c1422 72%)}#canvas{width:100%;height:100%;display:block;touch-action:none}.overlay{position:absolute;left:20px;top:18px;background:#101e31d9;color:#c5d6ec;font-size:12px;padding:10px 13px;border-radius:9px;pointer-events:none}.viewerfooter{position:absolute;bottom:17px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b7c9e0;font-size:12px;pointer-events:none}.viewerfooter span{background:#101e31cb;padding:8px 11px;border-radius:7px}.chip{color:#a8cdfc;background:#213c5c;padding:3px 7px;border-radius:6px;font-size:11px}.boundsgrid{display:grid;grid-template-columns:40px 1fr 1fr;gap:7px;align-items:center}.boundsgrid input{min-width:0;width:100%;background:#0a1424;color:#f4f8ff;border:1px solid #3d5675;border-radius:7px;padding:8px;font:13px ui-monospace,monospace}.boundsgrid .axis{font-weight:700;color:#a8cdfc}.boundsgrid .colhead{font-size:11px;color:#9eb3d0}.off{opacity:.45}#file{display:none}@media(max-width:750px){.app{display:flex;flex-direction:column;height:auto}.panel{border-right:0;border-bottom:1px solid #26364d}.viewer{height:65vh;min-height:470px}header{padding:12px 16px}}
 
@@ -164,13 +164,20 @@ header .brand{min-width:230px}header .brand h1{font-size:16px}header .brand smal
 .divider-grip{font-size:30px;font-weight:bold;line-height:1;color:#bfd9ef;pointer-events:none}
 .workspace{min-width:0}
 @media(max-width:760px){.app{display:flex;flex-direction:column}.panel-divider{display:none}.panel{border-bottom:1px solid #26364d}}
+
+.rendering-controls{position:absolute;top:62px;left:18px;z-index:7;display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:6px 10px;border:1px solid #456784;border-radius:10px;background:rgba(17,26,42,.9);color:#fff;max-width:min(400px,calc(100% - 36px));box-sizing:border-box;box-shadow:0 4px 16px #030a1480}
+.rendering-controls .inlinecheck{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+.rendering-controls button{padding:5px 11px}
+.rendering-controls button:disabled{opacity:.5;cursor:not-allowed}
+.render-dirty{font-size:11px;color:#ffe098}
+@media(max-width:830px){.rendering-controls{top:177px;left:8px;max-width:calc(100% - 16px)}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/mathjs@13.2.0/lib/browser/math.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header>
- <div class="brand"><h1>◈ 3D Inequality Modeling Studio <span class="chip">Student Release 5.4.1</span></h1><small>Build 3D solids with mathematics, not CAD commands</small></div>
+ <div class="brand"><h1>◈ 3D Inequality Modeling Studio <span class="chip">Student Release 5.5.1 (Test)</span></h1><small>Build 3D solids with mathematics, not CAD commands</small></div>
  <div class="toolbar-project"><span class="toolbar-caption">CURRENT PROJECT</span><strong id="toolbarProjectName">Loading…</strong><small id="saveState">Checking save status…</small></div><button type="button" id="gettingStartedBtn" class="toolbar-library-btn" title="Getting started">? Help</button><button id="toolbarNewProject" type="button" class="primary toolbar-library-btn" title="Create a new project">+ New Project</button>
  <div class="toolbar-mode"><label for="studioMode">Studio mode</label><span id="toolbarModeSlot"></span>
 <label class="toolbar-resolution" title="Rebuild your 3D preview at higher resolution. Printing detail is separate."><input type="checkbox" id="highResolution"> High Resolution (Slower)</label></div>
@@ -187,6 +194,7 @@ header .brand{min-width:230px}header .brand h1{font-size:16px}header .brand smal
 <section class="library-panel"><h2>My Projects <span class="chip">On this device</span></h2><label for="projectSelect">Current project</label><select id="projectSelect" aria-label="Select saved project"></select><div class="buttonrow"><button id="manageProjects" type="button">Manage projects…</button><button class="primary" id="newProject">+ New project</button><button id="renameProject">Rename</button><button id="duplicateProject">Duplicate</button><button class="delete" id="deleteProject">Delete</button></div><div class="file-status" id="fileStatus" role="status">Checking local file connection…</div>
 <div class="buttonrow"><button class="primary" id="saveFile">Connect file / Save</button><button id="saveFileAs">Save As…</button><button id="reconnectFile" style="display:none">Reconnect file</button></div>
 <div class="buttonrow"><button type="button" id="openProjectDialog" class="primary">Open project…</button><button id="download">Download backup</button><button id="downloadAll" type="button" title="Download every browser project as separate JSON files in one ZIP">Backup All Projects (ZIP)</button></div>
+<div class="buttonrow"><button id="copyProject" type="button" title="Copy the full restorable project as JSON text">Copy Project</button><button id="pasteProject" type="button" title="Restore a project from pasted JSON text">Paste Project</button></div>
 <div id="dropProject" tabindex="0" role="button" aria-label="Open a project by dragging a file here" class="project-drop-zone">Drag a saved .json or .ineqstudio file here to open it</div>
 <dialog id="openProjectModal" aria-labelledby="openProjectModalTitle" class="open-project-modal">
   <div class="modal-head"><strong id="openProjectModalTitle">Open a Studio project</strong><button id="closeProjectModal" type="button" aria-label="Close">✕</button></div>
@@ -202,6 +210,18 @@ header .brand{min-width:230px}header .brand h1{font-size:16px}header .brand smal
  <label for="newProjectName">Project name</label><input id="newProjectName" type="text" maxlength="90" value="Untitled design" autocomplete="off" />
  <div class="buttonrow"><button type="button" id="confirmCreateSave" class="primary">Create &amp; Save</button><button type="button" id="confirmCreateBrowser">Create in browser only</button></div>
  <p id="newProjectError" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="pasteProjectModal" class="open-project-modal" aria-labelledby="pasteProjectTitle">
+ <div class="modal-head"><strong id="pasteProjectTitle">Paste Studio project</strong><button id="closePasteProject" type="button" aria-label="Close">✕</button></div>
+ <p>Paste the complete text saved with Copy Project (for example, from a Google Doc). It will become a separate new project without replacing the current project.</p>
+ <textarea id="pasteProjectText" spellcheck="false" style="width:100%;min-height:180px;resize:vertical;font-family:monospace" placeholder="Paste complete Studio JSON here"></textarea>
+ <div class="buttonrow"><button id="restorePastedProject" type="button" class="primary">Create New Project from Text</button><button id="cancelPasteProject" type="button">Cancel</button></div>
+ <p id="pasteProjectStatus" role="status" aria-live="polite"></p>
+</dialog>
+<dialog id="copyProjectModal" class="open-project-modal" aria-labelledby="copyProjectTitle">
+ <div class="modal-head"><strong id="copyProjectTitle">Copy project text</strong><button id="closeCopyProject" type="button">✕</button></div>
+ <p>Automatic clipboard access was unavailable. Select and copy the full JSON below, then paste it into your Google Doc.</p>
+ <textarea id="copyProjectText" readonly spellcheck="false" style="width:100%;min-height:180px;resize:vertical;font-family:monospace"></textarea>
 </dialog>
 <dialog id="projectManagerModal" class="project-manager-modal" aria-labelledby="managerTitle">
 <div class="manager-top"><strong id="managerTitle">Manage projects on this device</strong><button id="closeManager" type="button" aria-label="Close project manager">✕</button></div>
@@ -226,7 +246,7 @@ header .brand{min-width:230px}header .brand h1{font-size:16px}header .brand smal
 <div id="status" role="status" class="status">Loading 3D engine…</div>
 </aside>
 <div id="panelDivider" class="panel-divider" role="separator" tabindex="0" aria-label="Resize equation panel" aria-orientation="vertical" aria-valuemin="290" aria-valuemax="900" title="Drag to resize the equation panel; double-click to restore default"><span class="divider-grip" aria-hidden="true">⋮</span></div>
-<div class="workspace"><main class="viewer"><canvas id="canvas" aria-label="Interactive three dimensional visualization"></canvas><div class="overlay">Drag to rotate · Scroll wheel = camera zoom · Magnifiers = window zoom · Right-drag to pan</div><div class="modebar"><button id="showParts" class="chosen">Individual objects</button><button id="showFinal">Combined preview</button><label class="grid-toggle" title="Show or hide the grid plane, keeping colored axes and numbered ticks"><input id="showGrid" type="checkbox" checked> Show grid</label></div><div class="camera-toolbar" role="group" aria-label="Camera orientation and modeling-window controls"><div class="camera-views" aria-label="Camera orientation presets; drag freely after choosing a preset"><button type="button" id="view3d" class="chosen" title="Standard 3D angle, freely rotate (orthographic camera)"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M20 24 L38 18 M20 24 L5 14 M20 24 L20 2" fill="none" stroke="#9eb8df" stroke-width="2"/><text x="38" y="16" font-size="10" fill="#ff9a9a">x</text><text x="1" y="11" font-size="10" fill="#9ee8b3">y</text><text x="23" y="9" font-size="10" fill="#a3c9ff">z</text></svg><span>3D</span></button><button type="button" id="viewxy" title="x horizontal, y up, z perpendicular; drag to rotate"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M6 22 H38 M17 26 V3" fill="none" stroke="#bfd4ea" stroke-width="1.6"/><path d="M34 19 L39 22 L34 25 M14 7 L17 2 L20 7" fill="none" stroke="#bfd4ea" stroke-width="1.4"/><circle cx="17" cy="18" r="3" fill="none" stroke="#f1ad61"/><circle cx="17" cy="18" r="1" fill="#f1ad61"/><text x="36" y="14" font-size="10" fill="#f5f8ff">x</text><text x="23" y="8" font-size="10" fill="#f5f8ff">y</text><text x="24" y="26" font-size="8" fill="#f1ad61">z</text></svg><span>XY</span></button><button type="button" id="viewxz" title="x horizontal, z up, y perpendicular; drag to rotate"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M6 22 H38 M17 26 V3" fill="none" stroke="#bfd4ea" stroke-width="1.6"/><path d="M34 19 L39 22 L34 25 M14 7 L17 2 L20 7" fill="none" stroke="#bfd4ea" stroke-width="1.4"/><circle cx="17" cy="18" r="3" fill="none" stroke="#f1ad61"/><circle cx="17" cy="18" r="1" fill="#f1ad61"/><text x="36" y="14" font-size="10" fill="#f5f8ff">x</text><text x="23" y="8" font-size="10" fill="#f5f8ff">z</text><text x="24" y="26" font-size="8" fill="#f1ad61">y</text></svg><span>XZ</span></button><button type="button" id="viewyz" title="y horizontal, z up, x perpendicular; drag to rotate"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M6 22 H38 M17 26 V3" fill="none" stroke="#bfd4ea" stroke-width="1.6"/><path d="M34 19 L39 22 L34 25 M14 7 L17 2 L20 7" fill="none" stroke="#bfd4ea" stroke-width="1.4"/><circle cx="17" cy="18" r="3" fill="none" stroke="#f1ad61"/><circle cx="17" cy="18" r="1" fill="#f1ad61"/><text x="36" y="14" font-size="10" fill="#f5f8ff">y</text><text x="23" y="8" font-size="10" fill="#f5f8ff">z</text><text x="24" y="26" font-size="8" fill="#f1ad61">x</text></svg><span>YZ</span></button><button type="button" id="viewzy" title="z horizontal, y up, x perpendicular; drag to rotate"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M6 22 H38 M17 26 V3" fill="none" stroke="#bfd4ea" stroke-width="1.6"/><path d="M34 19 L39 22 L34 25 M14 7 L17 2 L20 7" fill="none" stroke="#bfd4ea" stroke-width="1.4"/><circle cx="17" cy="18" r="3" fill="none" stroke="#f1ad61"/><circle cx="17" cy="18" r="1" fill="#f1ad61"/><text x="36" y="14" font-size="10" fill="#f5f8ff">z</text><text x="23" y="8" font-size="10" fill="#f5f8ff">y</text><text x="24" y="26" font-size="8" fill="#f1ad61">x</text></svg><span>ZY</span></button></div><div class="camera-window-controls" aria-label="Coordinate window zoom">
+<div class="workspace"><main class="viewer"><canvas id="canvas" aria-label="Interactive three dimensional visualization"></canvas><div class="overlay">Drag to rotate · Scroll wheel = camera zoom · Magnifiers = window zoom · Right-drag to pan</div><div class="rendering-controls" aria-label="Preview rendering controls"><label class="inlinecheck" title="When checked, preview updates 500 milliseconds after edits stop"><input id="autoRendering" type="checkbox" checked> Automatic Rendering</label><button id="manualRender" type="button" disabled>Render</button><span id="renderDirty" class="render-dirty" aria-live="polite"></span></div><div class="modebar"><button id="showParts" class="chosen">Individual objects</button><button id="showFinal">Combined preview</button><label class="grid-toggle" title="Show or hide the grid plane, keeping colored axes and numbered ticks"><input id="showGrid" type="checkbox" checked> Show grid</label></div><div class="camera-toolbar" role="group" aria-label="Camera orientation and modeling-window controls"><div class="camera-views" aria-label="Camera orientation presets; drag freely after choosing a preset"><button type="button" id="view3d" class="chosen" title="Standard 3D angle, freely rotate (orthographic camera)"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M20 24 L38 18 M20 24 L5 14 M20 24 L20 2" fill="none" stroke="#9eb8df" stroke-width="2"/><text x="38" y="16" font-size="10" fill="#ff9a9a">x</text><text x="1" y="11" font-size="10" fill="#9ee8b3">y</text><text x="23" y="9" font-size="10" fill="#a3c9ff">z</text></svg><span>3D</span></button><button type="button" id="viewxy" title="x horizontal, y up, z perpendicular; drag to rotate"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M6 22 H38 M17 26 V3" fill="none" stroke="#bfd4ea" stroke-width="1.6"/><path d="M34 19 L39 22 L34 25 M14 7 L17 2 L20 7" fill="none" stroke="#bfd4ea" stroke-width="1.4"/><circle cx="17" cy="18" r="3" fill="none" stroke="#f1ad61"/><circle cx="17" cy="18" r="1" fill="#f1ad61"/><text x="36" y="14" font-size="10" fill="#f5f8ff">x</text><text x="23" y="8" font-size="10" fill="#f5f8ff">y</text><text x="24" y="26" font-size="8" fill="#f1ad61">z</text></svg><span>XY</span></button><button type="button" id="viewxz" title="x horizontal, z up, y perpendicular; drag to rotate"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M6 22 H38 M17 26 V3" fill="none" stroke="#bfd4ea" stroke-width="1.6"/><path d="M34 19 L39 22 L34 25 M14 7 L17 2 L20 7" fill="none" stroke="#bfd4ea" stroke-width="1.4"/><circle cx="17" cy="18" r="3" fill="none" stroke="#f1ad61"/><circle cx="17" cy="18" r="1" fill="#f1ad61"/><text x="36" y="14" font-size="10" fill="#f5f8ff">x</text><text x="23" y="8" font-size="10" fill="#f5f8ff">z</text><text x="24" y="26" font-size="8" fill="#f1ad61">y</text></svg><span>XZ</span></button><button type="button" id="viewyz" title="y horizontal, z up, x perpendicular; drag to rotate"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M6 22 H38 M17 26 V3" fill="none" stroke="#bfd4ea" stroke-width="1.6"/><path d="M34 19 L39 22 L34 25 M14 7 L17 2 L20 7" fill="none" stroke="#bfd4ea" stroke-width="1.4"/><circle cx="17" cy="18" r="3" fill="none" stroke="#f1ad61"/><circle cx="17" cy="18" r="1" fill="#f1ad61"/><text x="36" y="14" font-size="10" fill="#f5f8ff">y</text><text x="23" y="8" font-size="10" fill="#f5f8ff">z</text><text x="24" y="26" font-size="8" fill="#f1ad61">x</text></svg><span>YZ</span></button><button type="button" id="viewzy" title="z horizontal, y up, x perpendicular; drag to rotate"><svg class="view-orientation" viewBox="0 0 44 28" aria-hidden="true"><path d="M6 22 H38 M17 26 V3" fill="none" stroke="#bfd4ea" stroke-width="1.6"/><path d="M34 19 L39 22 L34 25 M14 7 L17 2 L20 7" fill="none" stroke="#bfd4ea" stroke-width="1.4"/><circle cx="17" cy="18" r="3" fill="none" stroke="#f1ad61"/><circle cx="17" cy="18" r="1" fill="#f1ad61"/><text x="36" y="14" font-size="10" fill="#f5f8ff">z</text><text x="23" y="8" font-size="10" fill="#f5f8ff">y</text><text x="24" y="26" font-size="8" fill="#f1ad61">x</text></svg><span>ZY</span></button></div><div class="camera-window-controls" aria-label="Coordinate window zoom">
 <button type="button" id="windowZoomIn" class="icon-window-zoom" aria-label="Window Zoom In" title="Window Zoom In: shrink the mathematical coordinate window"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7 10.5h7M10.5 7v7"/></svg></button>
 <button type="button" id="windowZoomOut" class="icon-window-zoom" aria-label="Window Zoom Out" title="Window Zoom Out: expand the mathematical coordinate window"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7 10.5h7"/></svg></button>
 <label for="windowZoomFactor" class="zoom-factor-label"><span>Window</span><select id="windowZoomFactor" aria-label="Coordinate window zoom factor"><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2" selected>2×</option><option value="3">3×</option><option value="5">5×</option><option value="10">10×</option></select></label>
@@ -295,7 +315,7 @@ function prepareSidebar(){
    const content=document.createElement('div');content.className='fold-content';elements.forEach(el=>content.appendChild(el));d.append(summary,content);aside.appendChild(d);return d;
  }
  // Dialogs must be outside any collapsed <details>, or showModal() appears to freeze the page.
- for(const id of ['openProjectModal','newProjectModal','projectManagerModal'])document.body.appendChild($(id));
+ for(const id of ['openProjectModal','newProjectModal','projectManagerModal','pasteProjectModal','copyProjectModal'])document.body.appendChild($(id));
  const lib=document.querySelector('.library-panel');const starterTitle=$('examples').previousElementSibling;
  $('toolbarModeSlot').appendChild($('studioMode'));document.querySelector('.challenge-box').remove();const resolutionTitle=$('resolution').previousElementSibling.previousElementSibling;
  const sliderLabel=$('resolution').previousElementSibling;const res=$('resolution');const sliderHint=res.nextElementSibling;
@@ -558,9 +578,21 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 $('windowToggle').onclick=()=>setWindowExpanded(!project.windowExpanded);
 $('showGrid').onchange=()=>{project.showGrid=$('showGrid').checked;if(grid)grid.visible=project.showGrid;save()};
 function refresh(){const list=$('objectList');list.replaceChildren();project.objects.forEach((obj,i)=>list.append(objectRow(obj,i)));$('objectCount').textContent=project.objects.length+' object'+(project.objects.length===1?'':'s');$('showParts').classList.toggle('chosen',project.mode==='parts');$('showFinal').classList.toggle('chosen',project.mode==='final')}
-async function render(){const token=++version;let compiled;try{compiled=project.objects.map((o,oi)=>{if(o.visible===false)return null;try{return compileObject(o)}catch(e){e.objectIndex=oi;throw e}});getBounds()}catch(e){if(Number.isInteger(e.objectIndex)&&Number.isInteger(e.regionIndex)){const card=$('objectList').children[e.objectIndex];const area=card?.querySelectorAll('.region-card textarea')[e.regionIndex];if(area){area.classList.add('equation-invalid');area.title=e.message;
+async function render(){clearTimeout(renderTimer);setRenderPending(false);const token=++version;let compiled;try{compiled=project.objects.map((o,oi)=>{if(o.visible===false)return null;try{return compileObject(o)}catch(e){e.objectIndex=oi;throw e}});getBounds()}catch(e){if(Number.isInteger(e.objectIndex)&&Number.isInteger(e.regionIndex)){const card=$('objectList').children[e.objectIndex];const area=card?.querySelectorAll('.region-card textarea')[e.regionIndex];if(area){area.classList.add('equation-invalid');area.title=e.message;
  const line=/line (\d+)/.exec(e.message);if(line){const spans=area.parentElement?.querySelectorAll('.code-mirror span');if(spans?.[Number(line[1])-1])spans[Number(line[1])-1].classList.add('invalid-line');}}}say('Check inequality: '+e.message+'. Last valid model retained.',true);return}say('Rendering…');await new Promise(r=>setTimeout(r,35));if(token!==version)return;if(compiled.every(f=>f===null)){clearMeshes();$('meshInfo').textContent='Ready for equations';say('Add inequalities to an object to build your model.');updateWindowGuides();return}try{let n=$('highResolution').checked?110:Number($('resolution').value),b=getBounds(),start=performance.now(),meshes=[];let fields=project.mode==='final'?[{fn:(x,y,z)=>{let v=-1000000;compiled.forEach(f=>{if(f)v=Math.max(v,f(x,y,z))});return v},color:'#8fbaf0'}]:compiled.map((fn,i)=>({fn,color:palette[i%palette.length]})).filter(v=>v.fn);let triangles=0;let notices=[];for(let i=0;i<fields.length;i++){let field=fields[i];try{let result=meshFromField(field.fn,n,b);let mesh=new THREE.Mesh(result.geo,new THREE.MeshStandardMaterial({color:field.color,metalness:.08,roughness:.47,side:THREE.DoubleSide,flatShading:false,transparent:false,opacity:1,depthWrite:true}));meshes.push(mesh);triangles+=result.triangles;if(result.clipped)notices.push('Preview clipped to viewing window; STL requires a bounded solid')}catch(e){notices.push((project.mode==='parts'?'Object '+(i+1)+': ':'')+e.message)}}if(token!==version){meshes.forEach(m=>{m.geometry.dispose();m.material.dispose()});return}clearMeshes();if(meshes.length){solids=meshes;solids.forEach(mesh=>scene.add(mesh));$('meshInfo').textContent=`${triangles.toLocaleString()} triangles · ${n}³ grid · ${Math.round(performance.now()-start)} ms`; say(notices.length?'Rendered with warnings: '+notices.join(' | '):'Model updated automatically.')}else{$('meshInfo').textContent='No geometry in viewing window';say(notices.join(' | ')||'No geometry in viewing window.')}updateWindowGuides()}catch(e){say(e.message,true)}}
-function schedule(){clearTimeout(renderTimer);renderTimer=setTimeout(render,600)}
+const RENDER_PREFERENCE_KEY='inequality-studio-auto-render-v5-5';
+let renderPending=false;
+function setRenderPending(pending){renderPending=pending;const label=$('renderDirty');if(label)label.textContent=pending?($('autoRendering').checked?'Updating after typing stops…':'Changes awaiting Render'):'';}
+function schedule(){clearTimeout(renderTimer);setRenderPending(true);if($('autoRendering').checked)renderTimer=setTimeout(()=>{setRenderPending(false);render()},500)}
+function setupRenderControls(){
+ const auto=$('autoRendering'),button=$('manualRender');
+ try{const saved=localStorage.getItem(RENDER_PREFERENCE_KEY);if(saved!==null)auto.checked=saved==='true'}catch(e){}
+ const sync=()=>{button.disabled=auto.checked;if(!renderPending)$('renderDirty').textContent=''};
+ auto.addEventListener('change',()=>{try{localStorage.setItem(RENDER_PREFERENCE_KEY,String(auto.checked))}catch(e){}clearTimeout(renderTimer);sync();if(auto.checked){setRenderPending(false);render()}else if(renderPending)setRenderPending(true)});
+ button.addEventListener('click',()=>{clearTimeout(renderTimer);setRenderPending(false);render()});
+ sync();
+}
+
 
 // Challenge reference geometry is cached for the session. Certain mathematically
 // exact solids use exact target geometry rather than a sampled implicit field.
@@ -1055,6 +1087,59 @@ function validateProjectData(data){
 function validProjectData(data){try{return validateProjectData(data)}catch{return false}}
 function parseSafeProjectJSON(raw){if(new Blob([raw]).size>MAX_PROJECT_JSON_BYTES)throw Error('Project exceeds the 1 MB safety limit.');let data;try{data=JSON.parse(raw)}catch{throw Error('Not a valid JSON project file.')}validateProjectData(data);return data}
 
+// Email and document editors sometimes replace indentation spaces with NBSP.
+// Normalize only OUTSIDE quoted JSON strings so equations and project names remain exact.
+function normalizePastedJSONWhitespace(raw){
+ let result='',inString=false,escaped=false;
+ for(const ch of raw){
+  if(inString){
+   result+=ch;
+   if(escaped)escaped=false;
+   else if(ch==='\\')escaped=true;
+   else if(ch==='"')inString=false;
+  }else if(ch==='"'){inString=true;result+=ch}
+  else if(/[\u00a0\u1680\u2000-\u200b\u202f\u205f\u3000\ufeff\u2060]/u.test(ch)){
+   // Zero-width and word-joiner characters are not separators.
+   if(!/[\u200b\ufeff\u2060]/u.test(ch))result+=' ';
+  }else result+=ch;
+ }
+ return result;
+}
+function parsePastedStudioProject(raw){
+ try{return parseSafeProjectJSON(raw)}
+ catch(firstError){
+  // Only retry for a syntax failure; do not bypass structural or size validation.
+  if(firstError.message!=='Not a valid JSON project file.')throw firstError;
+  const cleaned=normalizePastedJSONWhitespace(raw);
+  if(cleaned===raw)throw firstError;
+  return parseSafeProjectJSON(cleaned);
+ }
+}
+// Clipboard project transfer uses the same validated JSON format as file backups.
+$('copyProject').addEventListener('click',async()=>{
+ try{
+  save();const item=currentItem();if(!item)throw Error('No current project.');
+  const raw=JSON.stringify(exportPayload(item),null,2);
+  if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(raw);say('Copied complete project to clipboard. Paste it into a document to keep a backup.');return}catch(e){/* Use selectable text fallback below. */}}
+  $('copyProjectText').value=raw;$('copyProjectModal').showModal();$('copyProjectText').focus();$('copyProjectText').select();
+ }catch(e){say('Copy Project: '+e.message,true)}
+});
+$('pasteProject').addEventListener('click',()=>{$('pasteProjectText').value='';$('pasteProjectStatus').textContent='';$('pasteProjectModal').showModal();$('pasteProjectText').focus()});
+$('closePasteProject').onclick=$('cancelPasteProject').onclick=()=>$('pasteProjectModal').close();
+$('closeCopyProject').onclick=()=>$('copyProjectModal').close();
+$('restorePastedProject').addEventListener('click',()=>{
+ try{
+  const raw=$('pasteProjectText').value.trim();if(!raw)throw Error('Paste project JSON first.');
+  const data=parsePastedStudioProject(raw);
+  // createProject generates a unique new browser identity; never reuse the pasted file identity.
+  const name=String(data.projectName||'Pasted project').trim().slice(0,90)||'Pasted project';
+  const imported=structuredClone(data);delete imported.studioProjectId;delete imported.projectName;
+  const item=createProject(name,imported);
+  $('pasteProjectModal').close();
+  fileMessage(item.id,'Pasted project saved in browser only — use Save to file or Copy Project for another backup.','warning');
+  say('Pasted project imported as a new project: '+item.name);
+ }catch(e){$('pasteProjectStatus').textContent='Could not restore project: '+e.message;say('Paste Project: '+e.message,true)}
+});
 // A stable drag-and-drop project opener is primary on macOS; system file
 // chooser behavior is browser/OS-owned and cannot be forced by application JS.
 function openLocalFile(){const dialog=$('openProjectModal');$('modalOpenStatus').textContent='';$('localFileInput').value='';if(!dialog.open)dialog.showModal()}
@@ -1249,5 +1334,5 @@ $('downloadAll').onclick=()=>{
 };
 $('download').onclick=()=>{save();const item=currentItem();const blob=new Blob([JSON.stringify(item?exportPayload(item):projectData(),null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(item?.name||'inequality-studio-project').replace(/[^a-z0-9-_ ]/gi,'').trim().replace(/\s+/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)};
 
-try{$('highResolution').checked=localStorage.getItem('inequality-studio-preview-high-resolution')==='true'}catch(e){}initLibrary();$('showGrid').checked=project.showGrid;setWindowExpanded(project.windowExpanded);$('resolutionLabel').textContent=$('resolution').value+'³';refresh();init();setupChallenges();render();
+try{$('highResolution').checked=localStorage.getItem('inequality-studio-preview-high-resolution')==='true'}catch(e){}setupRenderControls();initLibrary();$('showGrid').checked=project.showGrid;setWindowExpanded(project.windowExpanded);$('resolutionLabel').textContent=$('resolution').value+'³';refresh();init();setupChallenges();render();
 </script></body></html>
