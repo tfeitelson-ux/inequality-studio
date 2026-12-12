@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>3D Inequality Modeling Studio — Version 5.5.1</title>
+<title>3D Inequality Modeling Studio — Version 5.5.3</title>
 <style>
 :root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#e8edf5;background:#0b1220}*{box-sizing:border-box}body{margin:0}header{display:flex;justify-content:space-between;align-items:center;padding:16px 24px;border-bottom:1px solid #26364d;background:#111c2d;gap:12px;flex-wrap:wrap}h1{font-size:19px;margin:0}header small{color:#9eb3d0}.app{display:grid;grid-template-columns:minmax(300px,370px) 1fr;height:calc(100vh - 72px);min-height:570px}.panel{padding:22px;overflow:auto;border-right:1px solid #26364d;background:#111b2b}h2{font-size:13px;color:#a9bfdc;text-transform:uppercase;letter-spacing:.11em;margin:22px 0 10px}h2:first-child{margin-top:0}p{color:#a9bdd7;line-height:1.5;font-size:13px}label{display:block;font-size:13px;font-weight:650;margin-bottom:8px}textarea,select,input[type=text]{background:#0a1424;color:#f4f8ff;border:1px solid #3d5675;border-radius:9px;width:100%;padding:12px;font:15px ui-monospace,SFMono-Regular,Consolas,monospace}textarea{min-height:178px;resize:vertical;line-height:1.8}select{font:14px system-ui}.hint{font-size:12px;color:#8fa6c2;margin-top:9px}button{border:1px solid #446080;background:#243b58;color:#fff;padding:9px 12px;border-radius:8px;cursor:pointer;font-weight:600}button:hover{background:#345374}.primary{background:#3275bd;border-color:#4f9cfa}.primary:hover{background:#4085d4}.buttonrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.sliderrow{display:flex;justify-content:space-between;align-items:center}input[type=range]{width:100%;accent-color:#6aabfd}.status{padding:12px;margin-top:18px;border-radius:8px;background:#1d3049;color:#c4e0ff;font-size:13px;min-height:42px}.status.error{background:#442636;color:#ffbdc4}.viewer{position:relative;min-height:440px;background:radial-gradient(ellipse at 45% 35%,#1c3048,#0c1422 72%)}#canvas{width:100%;height:100%;display:block;touch-action:none}.overlay{position:absolute;left:20px;top:18px;background:#101e31d9;color:#c5d6ec;font-size:12px;padding:10px 13px;border-radius:9px;pointer-events:none}.viewerfooter{position:absolute;bottom:17px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b7c9e0;font-size:12px;pointer-events:none}.viewerfooter span{background:#101e31cb;padding:8px 11px;border-radius:7px}.chip{color:#a8cdfc;background:#213c5c;padding:3px 7px;border-radius:6px;font-size:11px}.boundsgrid{display:grid;grid-template-columns:40px 1fr 1fr;gap:7px;align-items:center}.boundsgrid input{min-width:0;width:100%;background:#0a1424;color:#f4f8ff;border:1px solid #3d5675;border-radius:7px;padding:8px;font:13px ui-monospace,monospace}.boundsgrid .axis{font-weight:700;color:#a8cdfc}.boundsgrid .colhead{font-size:11px;color:#9eb3d0}.off{opacity:.45}#file{display:none}@media(max-width:750px){.app{display:flex;flex-direction:column;height:auto}.panel{border-right:0;border-bottom:1px solid #26364d}.viewer{height:65vh;min-height:470px}header{padding:12px 16px}}
 
@@ -177,7 +177,7 @@ header .brand{min-width:230px}header .brand h1{font-size:16px}header .brand smal
 </head>
 <body>
 <header>
- <div class="brand"><h1>◈ 3D Inequality Modeling Studio <span class="chip">Student Release 5.5.2 (Test)</span></h1><small>Build 3D solids with mathematics, not CAD commands</small></div>
+ <div class="brand"><h1>◈ 3D Inequality Modeling Studio <span class="chip">Student Release 5.5.3 (Test)</span></h1><small>Build 3D solids with mathematics, not CAD commands</small></div>
  <div class="toolbar-project"><span class="toolbar-caption">CURRENT PROJECT</span><strong id="toolbarProjectName">Loading…</strong><small id="saveState">Checking save status…</small></div><button type="button" id="gettingStartedBtn" class="toolbar-library-btn" title="Getting started">? Help</button><button id="toolbarNewProject" type="button" class="primary toolbar-library-btn" title="Create a new project">+ New Project</button>
  <div class="toolbar-mode"><label for="studioMode">Studio mode</label><span id="toolbarModeSlot"></span>
 <label class="toolbar-resolution" title="Rebuild your 3D preview at higher resolution. Printing detail is separate."><input type="checkbox" id="highResolution"> High Resolution (Slower)</label></div>
@@ -316,10 +316,24 @@ function prepareSidebar(){
  }
  // Dialogs must be outside any collapsed <details>, or showModal() appears to freeze the page.
  for(const id of ['openProjectModal','newProjectModal','projectManagerModal','pasteProjectModal','copyProjectModal'])document.body.appendChild($(id));
- const lib=document.querySelector('.library-panel');const starterTitle=$('examples').previousElementSibling;
+  const lib=document.querySelector('.library-panel');const starterTitle=$('examples').previousElementSibling;
+  // Separate navigating local projects from backing them up and transferring them.
+  const saveSection=document.createElement('section');saveSection.className='library-panel';saveSection.setAttribute('aria-label','Save options');
+  const fileStatus=$('fileStatus');
+  const saveRows=[ $('saveFile').closest('.buttonrow'), $('openProjectDialog').closest('.buttonrow'), $('copyProject').closest('.buttonrow') ];
+  saveSection.append(fileStatus,...saveRows);
+  const savingHelp=lib.querySelector('p');if(savingHelp)saveSection.append(savingHelp);
+  const dropZone=$('dropProject');saveSection.append(dropZone);
+  const exportSection=document.createElement('section');exportSection.className='library-panel';exportSection.setAttribute('aria-label','Export equations');
+  const exportExplain=document.createElement('p');exportExplain.textContent='Create a beautifully formatted list of your equations, grouped by object and region. Opens a print-ready report that you can save as a PDF.';
+  const exportButton=document.createElement('button');exportButton.id='exportEquationsPDF';exportButton.type='button';exportButton.className='primary';exportButton.textContent='Export Equations (PDF)';
+  const exportNote=document.createElement('p');exportNote.textContent='Choose Save as PDF in the print window. A screenshot of the 3D model is not included yet.';
+  exportSection.append(exportExplain,exportButton,exportNote);
  $('toolbarModeSlot').appendChild($('studioMode'));document.querySelector('.challenge-box').remove();const resolutionTitle=$('resolution').previousElementSibling.previousElementSibling;
  const sliderLabel=$('resolution').previousElementSibling;const res=$('resolution');const sliderHint=res.nextElementSibling;
- fold('My Projects','Switch / open / backup',[lib]);
+  fold('My Projects','Switch / manage',[lib]);
+  fold('Save Options','File / backup / clipboard',[saveSection]);
+  fold('Export Equations','Printable PDF',[exportSection]);
  fold('Starter Projects','Example designs',[starterTitle,$('examples')]);
  fold('Resolution','44³ default',[resolutionTitle,sliderLabel,res,sliderHint]);
  fold('Viewing Window','Adjust bounds',[$('windowPanel')]);
@@ -971,6 +985,77 @@ function libraryRefresh(){const select=$('projectSelect');if(!select)return;sele
 }
 function storeLibrary(){try{localStorage.setItem(LIBRARY_KEY,JSON.stringify(library));return true}catch(e){$('saveState').textContent='⚠ Browser saving failed — download backup';say('Browser saving failed: '+e.message+'. Download a backup now.',true);return false}}
 function save(){const item=currentItem();if(!item)return;item.data=structuredClone(projectData());item.updated=Date.now();storeLibrary();queueFileAutosave(item.id)}
+
+// A self-contained printable report: text is escaped before insertion into a new document.
+// MathJax improves the visual formatting when reachable; readable equations remain if not.
+function exportEquationsReport(){
+ const item=currentItem();if(!item){say('No project to export.',true);return}
+ save();
+ const data=projectData();
+ const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const latex=line=>{
+  // Conservative math notation conversion: never evaluate or execute user text.
+  let t=String(line).trim().replace(/\\/g,'\\textbackslash ')
+   .replace(/&/g,'\\&').replace(/%/g,'\\%').replace(/\$/g,'\\$')
+   .replace(/#/g,'\\#').replace(/_/g,'\\_')
+   .replace(/\{/g,'\\{').replace(/\}/g,'\\}')
+   .replace(/<=|≤/g,' \\leq ').replace(/>=|≥/g,' \\geq ')
+   .replace(/!=|≠/g,' \\ne ').replace(/\bpi\b/gi,'\\pi ')
+   .replace(/\bsqrt\s*\(/gi,'\\sqrt(')
+   .replace(/\b(sin|cos|tan|sec|csc|cot|log|ln|abs)\s*\(/gi,(_all,fn)=>'\\'+fn.toLowerCase()+'(')
+   .replace(/\*/g,'\\cdot ')
+   .replace(/\^(\-?\d+(?:\.\d+)?|[xyz])/g,'^{$1}')
+   .replace(/(\d+)\s*\/\s*(\d+)/g,'\\frac{$1}{$2}');
+  return t;
+ };
+ const niceDate=new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'});
+ let content='';
+ for(const [i,obj] of (data.objects||[]).entries()){
+  const visible=obj.visible!==false;
+  content+='<section class="object"><h2>Object '+(i+1)+': '+escapeHTML(obj.name||('Object '+(i+1)))+(visible?'':' <span class="subtle">(hidden)</span>')+'</h2>';
+  for(const [j,region] of (obj.regions||[]).entries()){
+   const op=String(region.op|| (j===0?'base':'add'));
+   const opName={base:'Base',add:'Add',subtract:'Subtract',intersect:'Intersect'}[op]||op;
+   const ignored=region.ignored===true;
+   content+='<div class="region"><div class="region-head"><strong>'+escapeHTML(region.name||('Region '+(j+1)))+'</strong><span class="op">'+escapeHTML(opName)+'</span>'+(ignored?'<span class="disabled">Ignored</span>':'')+'</div>';
+   const lines=String(region.eq||'').split(/\r?\n/);
+   const equationLines=lines.filter(line=>line.trim()&&!line.trim().startsWith('#'));
+   const comments=lines.filter(line=>line.trim().startsWith('#'));
+   if(equationLines.length){
+    content+='<div class="eq-list">';
+    for(const line of equationLines){
+     const tex=latex(line);
+     // User equation is emitted only as escaped text into an inert data attribute.
+     content+='<div class="eq"><span class="raw">'+escapeHTML(line)+'</span><span class="typeset" data-tex="'+escapeHTML(tex)+'"></span></div>';
+    }
+    content+='</div>';
+   }else content+='<p class="empty">No active inequalities</p>';
+   if(comments.length)content+='<p class="comments">Comments: '+comments.map(c=>escapeHTML(c)).join(' · ')+'</p>';
+   content+='</div>';
+  }
+  content+='</section>';
+ }
+ const printWindow=window.open('','_blank');
+ if(!printWindow){say('Pop-up blocked. Allow pop-ups for the Studio to export equations.',true);return}
+ const doc=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${escapeHTML(item.name)} — Equations</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+  *{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;color:#142034;max-width:850px;margin:30px auto;padding:0 30px;line-height:1.45}h1{font-size:22px;margin:0 0 6px}h2{font-size:17px;margin:0 0 10px;color:#143b61}.meta{font-size:12px;color:#566477;margin-bottom:22px}.object{page-break-inside:avoid;break-inside:avoid;border-top:2px solid #243b57;padding-top:14px;margin:20px 0 26px}.region{margin:9px 0 18px 12px;break-inside:avoid}.region-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px}.op,.disabled{font-size:11px;border-radius:12px;padding:3px 9px;background:#e6edf5;color:#294c70}.disabled{background:#fbe8dc;color:#a04c18}.subtle{font-size:12px;font-weight:normal;color:#777}.eq-list{padding:7px 0 3px 12px}.eq{font-size:16px;margin:8px 0;min-height:25px;overflow-wrap:anywhere}.typeset{display:none}.comments,.empty{font-size:12px;color:#65768a;margin:6px 0}.controls{position:sticky;top:0;padding:10px;background:#eef4fa;margin:0 0 20px;display:flex;gap:12px;align-items:center;justify-content:space-between}.controls button{background:#245889;color:white;border:0;border-radius:6px;padding:10px 15px;font-weight:bold;cursor:pointer}.controls span{font-size:12px}.footer{font-size:11px;color:#6c7a8a;margin-top:25px}body.math-ready .eq .raw{display:none}body.math-ready .eq .typeset{display:inline}body.math-ready .eq .typeset:empty{display:none}body.math-ready .eq .typeset:empty+.raw{display:inline}
+  @page{size:letter;margin:0.65in}@media print{body{margin:0;padding:0;max-width:none}.controls{display:none}.object{break-inside:auto}.region{break-inside:avoid}h2{break-after:avoid}} 
+  </style></head><body><div class="controls"><span>Equation report · Use your browser’s “Save as PDF” destination</span><button type="button" onclick="window.print()">Print / Save as PDF</button></div><h1>${escapeHTML(item.name)}</h1><div class="meta">3D Inequality Modeling Studio · ${escapeHTML(niceDate)} · ${data.objects.length} object(s)</div>${content}<div class="footer">Generated from the project’s equations. Hidden and ignored regions are labeled.</div>
+  <script>
+  // Keep raw text visible if typesetting cannot load.
+  window.MathJax={tex:{inlineMath:[['\\\\(','\\\\)']]},startup:{typeset:false}};
+  const mathScript=document.createElement('script');mathScript.src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';mathScript.async=true;
+  mathScript.onload=()=>{try{
+   const elems=[...document.querySelectorAll('.typeset')];for(const el of elems){el.textContent='\\\\('+el.dataset.tex+'\\\\)'}
+   MathJax.typesetPromise(elems).then(()=>document.body.classList.add('math-ready')).catch(e=>console.warn('Math typesetting fallback',e));
+  }catch(e){console.warn('Math typesetting fallback',e)}};
+  document.head.appendChild(mathScript);
+  <\/script></body></html>`;
+ printWindow.document.open();printWindow.document.write(doc);printWindow.document.close();
+ say('Equation report opened. Click Print / Save as PDF in the new tab.');
+}
+$('exportEquationsPDF').addEventListener('click',exportEquationsReport);
+
 // Local project-file system (Chrome/Edge, secure origins). File handles are stored
 // separately in IndexedDB; JSON project data and browser recovery stay separate.
 const HANDLE_DB='inequality-studio-file-handles-v1';
