@@ -181,7 +181,7 @@ header .brand{min-width:230px}header .brand h1{font-size:16px}header .brand smal
 </head>
 <body>
 <header>
- <div class="brand"><h1>◈ 3D Inequality Modeling Studio <span class="chip">Student Release 5.5.7 (Test)</span></h1><small>Build 3D solids with mathematics, not CAD commands</small></div>
+ <div class="brand"><h1>◈ 3D Inequality Modeling Studio <span class="chip">Student Release 5.5.9 (Test)</span></h1><small>Build 3D solids with mathematics, not CAD commands</small></div>
  <div class="toolbar-project"><span class="toolbar-caption">CURRENT PROJECT</span><strong id="toolbarProjectName">Loading…</strong><small id="saveState">Checking save status…</small></div><button type="button" id="gettingStartedBtn" class="toolbar-library-btn" title="Getting started">? Help</button><button id="toolbarNewProject" type="button" class="primary toolbar-library-btn" title="Create a new project">+ New Project</button>
  <div class="toolbar-mode"><label for="studioMode">Studio mode</label><span id="toolbarModeSlot"></span>
 <label class="toolbar-resolution" title="Rebuild your 3D preview at higher resolution. Printing detail is separate."><input type="checkbox" id="highResolution"> High Resolution (Slower)</label></div>
@@ -1212,11 +1212,23 @@ function parsePastedStudioProject(raw){
  }
 }
 // Clipboard project transfer uses the same validated JSON format as file backups.
+// Confirm success on the existing button; do not add or rearrange sidebar elements.
+let copyProjectButtonResetTimer;
+function confirmProjectCopied(){
+ const button=$('copyProject');
+ clearTimeout(copyProjectButtonResetTimer);
+ button.textContent='✓ Project copied to clipboard!';
+ button.setAttribute('aria-label','Project copied to clipboard!');
+ copyProjectButtonResetTimer=setTimeout(()=>{
+  button.textContent='Copy Project';
+  button.setAttribute('aria-label','Copy Project');
+ },6000);
+}
 $('copyProject').addEventListener('click',async()=>{
  try{
   save();const item=currentItem();if(!item)throw Error('No current project.');
   const raw=JSON.stringify(exportPayload(item),null,2);
-  if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(raw);say('Copied complete project to clipboard. Paste it into a document to keep a backup.');return}catch(e){/* Use selectable text fallback below. */}}
+  if(navigator.clipboard&&navigator.clipboard.writeText){try{await navigator.clipboard.writeText(raw);confirmProjectCopied();say('Project copied to clipboard!');return}catch(e){/* Use selectable text fallback below. */}}
   $('copyProjectText').value=raw;$('copyProjectModal').showModal();$('copyProjectText').focus();$('copyProjectText').select();
  }catch(e){say('Copy Project: '+e.message,true)}
 });
